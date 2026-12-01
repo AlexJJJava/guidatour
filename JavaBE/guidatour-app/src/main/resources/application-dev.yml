@@ -1,0 +1,13 @@
+# Local development profile: --spring.profiles.active=dev
+# Username and password still come from GUIDATOUR_DB_USERNAME / GUIDATOUR_DB_PASSWORD (never written here).
+spring:
+  datasource:
+    url: ${GUIDATOUR_DB_URL:jdbc:mysql://localhost:3306/?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+
+guidatour:
+  cors:
+    allowed-origins: ${GUIDATOUR_CORS_ALLOWED_ORIGINS:http://localhost:5000}
+  auth:
+    jwt:
+      # without key files a temporary pair is generated: tokens are lost at every restart
+      allow-ephemeral-key: true

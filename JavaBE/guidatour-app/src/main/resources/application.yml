@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: guidatour-backend
+  # MySQL 8. No default: without GUIDATOUR_DB_URL the application does not start.
+  # The URL has no database: each module works in its own schema (gt_users, gt_auth, ...).
+  # Example: jdbc:mysql://localhost:3306/?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+  datasource:
+    url: ${GUIDATOUR_DB_URL:}
+    username: ${GUIDATOUR_DB_USERNAME:}
+    password: ${GUIDATOUR_DB_PASSWORD:}
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+  # no internal details in error responses
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+guidatour:
+  db:
+    # Flyway migrations of every module schema at startup
+    migrate: ${GUIDATOUR_DB_MIGRATE:true}
+  cors:
+    # origins of the Flutter web app, comma separated (e.g. http://localhost:5000); empty = none
+    allowed-origins: ${GUIDATOUR_CORS_ALLOWED_ORIGINS:}
+  auth:
+    issuer: ${GUIDATOUR_JWT_ISSUER:guidatour-backend}
+    audience: guidatour-api
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    max-failed-logins: 5
+    lock-duration: 15m
+    jwt:
+      # PEM files, e.g. file:/run/secrets/jwt-private.pem (never in the repository)
+      private-key-location: ${GUIDATOUR_JWT_PRIVATE_KEY_LOCATION:}
+      public-key-location: ${GUIDATOUR_JWT_PUBLIC_KEY_LOCATION:}
+      allow-ephemeral-key: false
