@@ -392,28 +392,12 @@ class _AppShellState extends State<AppShell> {
   /// una seconda uguale.
   final _openNames = <String>{};
 
-  /// Account aperto dal pallino: dopo il logout si mostra la voce Account.
-  bool get _accountOpen => _openNames.contains(_accountRoute);
   static const _accountRoute = 'account';
 
   /// Login, logout o cambio di ruolo: si resta sulla stessa pagina se è
   /// ancora consentita, altrimenti si torna a Scopri.
   void _keepPage(List<_NavItem> items, {required bool wasGuest}) {
     _tabHistory.clear();
-    final nowGuest = appState.currentUser == null;
-    if (nowGuest && _accountOpen) {
-      _reset(items.indexWhere((i) => i.$4 is AccountScreen));
-      return;
-    }
-    if (!nowGuest && _rootType == AccountScreen) {
-      // La voce Account non c'è più: Scopri, con l'Account aperto sopra.
-      _reset(0);
-      // Segnato subito: il menu deve già saperlo prima che la pagina si apra.
-      _openNames.add(_accountRoute);
-      WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _open(const _AccountPage(), name: _accountRoute, force: true));
-      return;
-    }
     final same = items.indexWhere((i) => i.$4.runtimeType == _rootType);
     if (same < 0) {
       _reset(0);
@@ -525,14 +509,9 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
-  /// Chi è collegato arriva all'Account dal pallino, non dal menu.
-  void openAccount() {
-    if (appState.currentUser == null) {
-      _select(_navItems(context).length - 1);
-    } else {
-      _open(const _AccountPage(), name: _accountRoute);
-    }
-  }
+  /// L'Account non è nel menu: ci si arriva dal pallino (collegati) o dal
+  /// pulsante LOGIN (visitatori), in alto a destra.
+  void openAccount() => _open(const _AccountPage(), name: _accountRoute);
 
   List<_NavItem> _navItems(BuildContext context) {
     final t = l10n(context);
@@ -583,14 +562,6 @@ class _AppShellState extends State<AppShell> {
         Icons.how_to_reg_outlined,
         Icons.how_to_reg,
         const AdminScreen(),
-      ));
-    }
-    if (user == null) {
-      items.add((
-        t.navAccount,
-        Icons.person_outline,
-        Icons.person,
-        const AccountScreen()
       ));
     }
     return items;
@@ -824,10 +795,8 @@ class _TopBar extends StatelessWidget {
               const SizedBox(width: 12),
               const CartButton(),
             ],
-            if (appState.currentUser != null) ...[
-              const SizedBox(width: 12),
-              const _UserButton(),
-            ],
+            const SizedBox(width: 12),
+            const _UserButton(),
           ],
         ),
       ),
@@ -998,13 +967,15 @@ class _MobileTopBar extends StatelessWidget {
             const SizedBox(width: 8),
             // La città resta accanto alla lingua: nelle finestre strette si
             // accorcia con i puntini invece di andare a capo.
+            // Per i visitatori c'è anche il pulsante LOGIN: la città si stringe.
             ConstrainedBox(
               constraints: BoxConstraints(
                   maxWidth: (MediaQuery.sizeOf(context).width *
-                          (MediaQuery.sizeOf(context).width < 400
-                              ? 0.25
-                              : 0.32))
-                      .clamp(72.0, 200.0)),
+                              (MediaQuery.sizeOf(context).width < 400
+                                  ? 0.25
+                                  : 0.32) -
+                          (appState.currentUser == null ? 30 : 0))
+                      .clamp(60.0, 200.0)),
               child: const CityPicker(),
             ),
             const SizedBox(width: 8),
@@ -1033,49 +1004,57 @@ class _TopActions extends StatelessWidget {
             const SizedBox(width: 8),
             const CartButton(),
           ],
-          if (appState.currentUser != null) ...[
-            const SizedBox(width: 8),
-            const _UserButton(),
-          ],
+          SizedBox(width: appState.currentUser == null ? 4 : 8),
+          const _UserButton(compact: true),
         ],
       );
 }
 
-/// Account di chi è collegato; dopo il logout si torna alla pagina di prima.
+/// Pagina Account: per i visitatori accesso e registrazione, dopo il login
+/// il profilo. Al logout la shell chiude le pagine aperte (questa compresa)
+/// e si torna alla pagina del menu.
 class _AccountPage extends StatelessWidget {
   const _AccountPage();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: ListenableBuilder(
-          listenable: appState,
-          builder: (context, _) {
-            if (appState.currentUser != null) return const AccountScreen();
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (context.mounted) Navigator.of(context).maybePop();
-            });
-            return const SizedBox.shrink();
-          },
-        ),
-      );
+  Widget build(BuildContext context) => const Scaffold(body: AccountScreen());
 }
 
-/// Pallino dell'utente collegato: porta alla pagina Account.
+/// In alto a destra: il pallino di chi è collegato, oppure il pulsante
+/// giallo LOGIN per i visitatori. Entrambi aprono la pagina Account.
 class _UserButton extends StatelessWidget {
-  const _UserButton();
+  const _UserButton({this.compact = false});
+
+  /// Su telefono: pulsante LOGIN più piccolo, lo spazio in alto è poco.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: appState,
         builder: (context, _) {
           final user = appState.currentUser;
-          if (user == null) return const SizedBox.shrink();
+          void open() =>
+              context.findAncestorStateOfType<_AppShellState>()?.openAccount();
+          if (user == null) {
+            return FilledButton(
+              key: const ValueKey('login-button'),
+              onPressed: open,
+              style: FilledButton.styleFrom(
+                minimumSize: Size(0, compact ? 34 : 38),
+                padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 14),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: TextStyle(
+                    fontSize: compact ? 12 : 14,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: compact ? 0.4 : 0.8),
+              ),
+              child: const Text('LOGIN'),
+            );
+          }
           return InkWell(
             key: const ValueKey('user-avatar'),
             customBorder: const CircleBorder(),
-            onTap: () => context
-                .findAncestorStateOfType<_AppShellState>()
-                ?.openAccount(),
+            onTap: open,
             child: UserAvatar(user: user),
           );
         },

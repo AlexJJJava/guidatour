@@ -156,7 +156,7 @@ void main() {
 
   group('menu su computer', () {
     final cases = <(String, Guide?, List<String>, bool)>[
-      ('visitatore', null, [...turistaPages, t.navAccount], true),
+      ('visitatore', null, turistaPages, true),
       ('turista', user(Role.turista), turistaPages, true),
       ('guida', user(Role.guida), proPages, false),
       ('accompagnatore', user(Role.accompagnatore), proPages, false),
@@ -334,7 +334,8 @@ void main() {
           findsOneWidget);
       if (size.width < 1024) {
         expect(
-            tester.widget<NavigationBar>(find.byType(NavigationBar))
+            tester
+                .widget<NavigationBar>(find.byType(NavigationBar))
                 .selectedIndex,
             1);
       }
@@ -405,8 +406,8 @@ void main() {
     testWidgets('"Inizia ora" porta all\'accesso', (tester) async {
       await openHome(tester, null);
       await tapAndSettle(tester, find.text(t.proButton));
-      expect(find.byType(HomeScreen, skipOffstage: false), findsNothing);
       expect(find.byType(AccountScreen), findsOneWidget);
+      expect(find.byType(AuthScreen), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -439,7 +440,8 @@ void main() {
         expect(find.byType(TourDetailScreen), findsOneWidget);
         expect(find.text(t.detailBackToTours), findsOneWidget);
         await tapAndSettle(tester, find.byKey(const ValueKey('tour-back')));
-        expect(find.byType(TourDetailScreen, skipOffstage: false), findsNothing);
+        expect(
+            find.byType(TourDetailScreen, skipOffstage: false), findsNothing);
         expect(
             find.descendant(
                 of: find.byType(SearchScreen),
@@ -452,7 +454,8 @@ void main() {
     }
 
     for (final size in const [Size(1920, 1400), Size(412, 915)]) {
-      testWidgets('carrello premuto due volte: un solo carrello (${size.width})',
+      testWidgets(
+          'carrello premuto due volte: un solo carrello (${size.width})',
           (tester) async {
         await openHome(tester, user(Role.turista), size: size);
         final cart = find.byTooltip(t.navCart);
@@ -522,8 +525,8 @@ void main() {
     testWidgets('modulo di richiesta: link all\'informativa', (tester) async {
       await openHome(tester, user(Role.turista));
       await tapAndSettle(tester, find.byType(TourCard).first);
-      await tapAndSettle(tester,
-          find.byKey(const ValueKey('legal-link-privacy')).first);
+      await tapAndSettle(
+          tester, find.byKey(const ValueKey('legal-link-privacy')).first);
       expect(find.byType(LegalScreen), findsOneWidget);
       // Indietro si torna alla scheda del tour.
       await tester.binding.handlePopRoute();
@@ -568,7 +571,8 @@ void main() {
               matching: find.widgetWithText(TextField, 'prova')),
           findsOneWidget);
       expect(
-          tester.widget<NavigationBar>(find.byType(NavigationBar))
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
               .selectedIndex,
           1);
       // Indietro ancora: Scopri.
@@ -627,8 +631,8 @@ void main() {
     seed(user(Role.turista), owner: user(Role.guida));
     await tester.pumpWidget(const GuidaTourApp());
     await tester.pump(const Duration(milliseconds: 100));
-    final bubble = find.text(categoryLabel(
-        tester.element(find.byType(HomeScreen)), 'Serale'));
+    final bubble = find
+        .text(categoryLabel(tester.element(find.byType(HomeScreen)), 'Serale'));
     await tester.ensureVisible(bubble.first);
     await tester.pumpAndSettle();
     await tester.tap(bubble.first);
@@ -664,8 +668,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         expect(bars(size), findsOneWidget);
         // Come nell'app: l'utente apre una pagina, poi fa l'accesso.
-        await tester.tap(find.text(t.navAccount).last);
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.byKey(const ValueKey('login-button')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
         await tester.scrollUntilVisible(
             find.byKey(const ValueKey('footer-faq')), 400,
             scrollable: find.byType(Scrollable).first);
@@ -682,6 +687,9 @@ void main() {
         appState.notifyListeners();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
+        // Si chiudono due pagine (FAQ e Account): si aspetta l'animazione.
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(find.byType(AccountScreen), findsNothing);
         expect(bars(size), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       });
@@ -766,25 +774,33 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('accesso dalla voce Account: si apre il proprio Account',
+    testWidgets('accesso dal pulsante LOGIN: si apre il proprio Account',
         (tester) async {
       await open(tester, null);
-      await go(tester, t.navAccount);
+      await tester.tap(find.byKey(const ValueKey('login-button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(AuthScreen), findsOneWidget);
       await become(tester, user(Role.turista));
       expect(find.byType(AccountScreen), findsOneWidget);
       expect(find.text(t.accountProfileSection), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets("uscita dall'Account: si vede la pagina di accesso",
+    testWidgets("uscita dall'Account: si torna indietro, con LOGIN",
         (tester) async {
       await open(tester, user(Role.turista));
       await tester.tap(find.byKey(const ValueKey('user-avatar')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(AccountScreen), findsOneWidget);
       await become(tester, null);
-      expect(find.byType(AuthScreen), findsOneWidget);
-      expect(navLabel(t.navAccount), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(AccountScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('login-button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('user-avatar')), findsNothing);
+      expect(navLabel(t.navAccount), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -870,13 +886,19 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('il visitatore ha anche Account', (tester) async {
+    testWidgets('il visitatore ha LOGIN in alto, non la voce Account',
+        (tester) async {
       sized(tester, const Size(412, 915));
       seed(null);
       await tester.pumpWidget(const GuidaTourApp());
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(NavigationDestination), findsNWidgets(4));
-      expect(find.text(t.navAccount), findsWidgets);
+      expect(find.byType(NavigationDestination), findsNWidgets(3));
+      expect(find.text(t.navAccount), findsNothing);
+      expect(find.byKey(const ValueKey('login-button')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('login-button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(AuthScreen), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 

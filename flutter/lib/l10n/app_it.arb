@@ -237,7 +237,7 @@
   "statusInviata": "Inviata",
   "statusConfermata": "Confermata",
   "statusRifiutata": "Rifiutata",
-  "detailNeedLoginFavorites": "Accedi o registrati (scheda Account) per usare preferiti e carrello.",
+  "detailNeedLoginFavorites": "Accedi o registrati (pulsante LOGIN in alto a destra) per usare preferiti e carrello.",
   "detailNeedTourist": "Preferiti e carrello sono riservati agli account turista.",
   "detailSeatsCount": "{count} posti",
   "@detailSeatsCount": {

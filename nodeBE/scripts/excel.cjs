@@ -61,7 +61,7 @@ const PRO = 'Scopri, Tour, Scheda tour, Panoramica, I miei tour, Assegnazioni, R
 
 const wsR = sheet('Ruoli', "Situazione dell'app al 5 novembre 2026, ricavata dal codice. Scheda tour = pagina che si apre toccando un tour.",
   ['Ruolo', 'Approvazione admin', 'Pagine visibili', 'Cosa può fare', 'Cosa non può fare', 'Accesso rapido di prova'], [
-  ['Visitatore (senza account)', 'No: non serve un account', "Scopri, Tour, Scheda tour, Accesso/Registrazione. Preferiti e Account portano all'accesso",
+  ['Visitatore (senza account)', 'No: non serve un account', "Scopri, Tour, Scheda tour, Accesso/Registrazione (pulsante giallo LOGIN in alto a destra). Preferiti portano all'accesso",
     'Cercare e filtrare i tour; scegliere città e lingua; inviare una richiesta di prenotazione; iscriversi a WhatsApp; registrarsi',
     'Salvare preferiti; usare il carrello; vedere lo storico', 'Non serve'],
   ['Turista', 'No: attivo subito dopo la registrazione', 'Scopri, Tour, Scheda tour, Preferiti, Carrello e richieste (icona del carrello), Account (dal pallino in alto a destra)',
@@ -115,7 +115,7 @@ const pages = [
   ['QR e locandina (PDF da scaricare o stampare)', N, N, P, P, P, N],
   ['Assegnazioni', N, N, P, P, P, N],
   ['Gestione: panoramica, professionisti, tour, approvazioni, WhatsApp', N, N, N, N, N, P],
-  ['Account e profilo (foto e ruoli inclusi), dal pallino se collegati', L, P, P, P, P, P],
+  ['Account e profilo (foto e ruoli inclusi): dal pallino in alto a destra se collegati, dal pulsante LOGIN se visitatori (non è più una voce del menu)', L, P, P, P, P, P],
   ['FAQ (dal footer)', P, P, P, P, P, P],
 ];
 colours(sheet('Pagine per ruolo', 'Sì = visibile. Con accesso = la voce porta alla pagina di login. No = non disponibile.',
@@ -323,6 +323,7 @@ sheet('Chiamate dirette Supabase', "Operazioni che l'app fa direttamente su Supa
 ], [20, 34, 30, 24, 50, 46]);
 
 const log = [
+  ['04/12/2026', 'Account fuori dal menu, pulsante LOGIN', 'La voce Account non compare più nel menu (né in alto su computer né in basso su telefono). In alto a destra: il pallino per chi è collegato, il pulsante giallo LOGIN per i visitatori; entrambi aprono la pagina Account (accesso/registrazione o profilo). Dopo il login la pagina mostra il profilo, dopo il logout si chiude. Su telefono la città si stringe per far posto a LOGIN', 'Test app (132 superati, 6 aggiornati); layout senza sforamenti da 320 px'],
   ['26/11/2026', 'Firme degli endpoint per AWS', `Nuovo foglio Endpoint con i ${endpoints.length} endpoint (URL, servizio, pagine che li chiamano, profili, autenticazione, parametri, body, risposta, limiti, tabelle DB, note AWS) e foglio Chiamate dirette Supabase`, 'Confronto con le rotte in src/routes'],
   ['13/11/2026','Recupero password', 'Nel login il link Password dimenticata? apre un riquadro con l’email (già compilata se scritta): Supabase invia un link che riporta al sito già collegati, e l’app chiede subito nuova password e conferma. Messaggio di invio uguale anche per email non registrate. Dall’app Android il link apre il sito', 'Test app (132 superati, 3 nuovi sul recupero password)'],
   ['10/11/2026', 'Più contrasto nella grafica', 'Stessi colori, tinte più leggibili: testi e link oro in oro bruno (5,5:1 invece di 3,4:1), grigio dei testi secondari più scuro, bordi di card e menu più visibili, bordi dei campi a 3:1, card dei tour con bordo sottile, velo più scuro sulle foto, sottotitolo e voci della home con ombra leggera, voce selezionata della barra mobile in oro', 'Test app (129 superati, 3 nuovi sui contrasti); schermate prima/dopo di home, scheda tour e accesso'],

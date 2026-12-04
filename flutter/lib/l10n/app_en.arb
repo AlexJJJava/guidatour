@@ -135,7 +135,7 @@
   "statusInviata": "Sent",
   "statusConfermata": "Confirmed",
   "statusRifiutata": "Declined",
-  "detailNeedLoginFavorites": "Log in or sign up (Account tab) to use favorites and cart.",
+  "detailNeedLoginFavorites": "Log in or sign up (LOGIN button, top right) to use favorites and cart.",
   "detailNeedTourist": "Favorites and cart are reserved for tourist accounts.",
   "detailSeatsCount": "{count} seats",
   "detailMeetingPoint": "Meeting point: {point}",

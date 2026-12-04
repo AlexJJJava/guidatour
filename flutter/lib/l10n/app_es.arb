@@ -135,7 +135,7 @@
   "statusInviata": "Enviada",
   "statusConfermata": "Confirmada",
   "statusRifiutata": "Rechazada",
-  "detailNeedLoginFavorites": "Entra o regístrate (pestaña Cuenta) para usar favoritos y carrito.",
+  "detailNeedLoginFavorites": "Entra o regístrate (botón LOGIN arriba a la derecha) para usar favoritos y carrito.",
   "detailNeedTourist": "Favoritos y carrito están reservados a cuentas de turista.",
   "detailSeatsCount": "{count} plazas",
   "detailMeetingPoint": "Encuentro: {point}",
